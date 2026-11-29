@@ -1,0 +1,8 @@
+# build output (published as GitHub Release assets instead)
+dist/
+*.exe
+*.zip
+# editor / OS
+.vscode/
+.idea/
+Thumbs.db

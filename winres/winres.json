@@ -1,0 +1,36 @@
+{
+  "RT_GROUP_ICON": {
+    "#1": { "0000": "app.ico" }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": {
+        "identity": { "name": "HK-DM40-View", "version": "2.1.0.0" },
+        "description": "HK-DM40-View",
+        "minimum-os": "win7",
+        "execution-level": "as invoker",
+        "dpi-awareness": "unaware",
+        "use-common-controls-v6": true
+      }
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": { "file_version": "2.1.0.0", "product_version": "2.1.0.0" },
+        "info": {
+          "0804": {
+            "CompanyName": "HK",
+            "FileDescription": "HK-DM40-View 正点原子 DM40 蓝牙上位机",
+            "FileVersion": "2.1.0",
+            "InternalName": "HK-DM40-View",
+            "LegalCopyright": "MIT",
+            "OriginalFilename": "HK-DM40-View.exe",
+            "ProductName": "HK-DM40-View",
+            "ProductVersion": "2.1.0"
+          }
+        }
+      }
+    }
+  }
+}

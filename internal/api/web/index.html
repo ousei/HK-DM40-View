@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HK-DM40-View</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("hk.theme") || "studio"; } catch (e) {}</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="icon.png" alt=""><span>HK-DM40-<b>View</b></span></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="dmm" class="active">万用表</button>
+    <button data-tab="scope">示波器</button>
+    <button data-tab="gen">信号源</button>
+    <button data-tab="fw">固件</button>
+    <button data-tab="ai">AI 接入</button>
+  </nav>
+  <div class="conn">
+    <button class="btn ghost snd" id="btnSound" title="按键音 / 蜂鸣">&#x1F50A;</button>
+    <div class="seg theme-seg" id="themeSeg" title="界面主题">
+      <button data-v="studio">经典</button><button data-v="device">DM40</button>
+    </div>
+    <span class="pill" id="connPill"><i class="dot"></i><span id="connText">未连接</span></span>
+    <span class="badge" id="fwBadge" hidden></span>
+    <select id="devSel" title="设备"></select>
+    <button class="btn" id="btnConnect">连接</button>
+    <button class="btn ghost" id="btnRefresh" title="刷新设备列表">⟳</button>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= DMM ======================= -->
+  <section class="page active" id="page-dmm">
+    <div class="grid-dmm">
+     <div class="dmm-col">
+      <div class="card reading" id="readingCard">
+        <div class="reading-head">
+          <span class="chip" id="rFunc">--</span>
+          <span class="chip dim" id="rCoup"></span>
+          <span class="chip dim" id="rRange"></span>
+          <span class="spacer"></span>
+          <span class="ind" id="iAuto">AUTO</span>
+          <span class="ind" id="iHold">HOLD</span>
+          <span class="ind" id="iRel">REL</span>
+          <span class="batt" id="rBatt" title="电量"><i></i></span>
+        </div>
+        <div class="big">
+          <div class="num"><span class="verdict" id="rVerdict" hidden></span><span id="rValue">----</span><span class="unit" id="rUnit"></span></div>
+          <div class="bar" title="当前值在统计窗口最小值和最大值之间的位置"><i id="rBar"></i><span id="rBarLo"></span><span id="rBarHi"></span></div>
+        </div>
+        <div class="reading-foot">
+          <span id="rSec"></span>
+          <span class="spacer"></span>
+          <span id="rAge" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="card trend">
+        <div class="row gap">
+          <div class="seg" id="trendView"><button data-v="trend" class="active">趋势</button><button data-v="hist">直方图</button></div>
+          <span class="spacer"></span>
+          <label class="muted small">采样间隔</label>
+          <select id="pollSel">
+            <option value="0.1">0.1 s</option><option value="0.2">0.2 s</option><option value="0.5">0.5 s</option>
+            <option value="1">1 s</option><option value="2">2 s</option><option value="5">5 s</option><option value="10">10 s</option>
+          </select>
+          <div class="seg" id="trendWin">
+            <button data-s="30">30s</button><button data-s="120" class="active">2m</button><button data-s="600">10m</button><button data-s="3600">1h</button><button data-s="0">全部</button>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="trend"></canvas><div class="tip" id="trendTip" hidden></div></div>
+      </div>
+     </div>
+     <div class="dmm-col">
+      <div class="card stats">
+        <h3>统计 <span class="muted" id="sSpan"></span></h3>
+        <div class="stat-grid">
+          <div><label>最小</label><b id="sMin">--</b></div>
+          <div><label>最大</label><b id="sMax">--</b></div>
+          <div><label>平均</label><b id="sAvg">--</b></div>
+          <div><label>标准差 σ</label><b id="sStd">--</b></div>
+          <div><label>峰峰</label><b id="sPP">--</b></div>
+          <div><label>样本 / 速率</label><b id="sN">0</b></div>
+        </div>
+        <div class="row gap">
+          <button class="btn sm" id="btnHold">HOLD</button>
+          <button class="btn sm" id="btnRel">REL</button>
+          <button class="btn sm ghost" id="btnReset">清除</button>
+          <span class="spacer"></span>
+          <button class="btn sm" id="btnRec" title="记录读数，停止时导出 CSV"><i class="rec"></i><span>记录</span></button>
+          <button class="btn sm ghost" id="btnClear" title="清空趋势和统计">清空</button>
+        </div>
+      </div>
+
+      <div class="card limits">
+        <div class="row"><h3>限值比较</h3><span class="spacer"></span>
+          <label class="switch"><input type="checkbox" id="limOn"><i></i></label></div>
+        <div class="lim-grid">
+          <label>上限</label><input type="number" id="limHi" step="any" placeholder="不限">
+          <label>下限</label><input type="number" id="limLo" step="any" placeholder="不限">
+        </div>
+        <div class="row gap lim-foot">
+          <span class="lim-count pass">合格 <b id="cPass">0</b></span>
+          <span class="lim-count hi">超上限 <b id="cHi">0</b></span>
+          <span class="lim-count lo">超下限 <b id="cLo">0</b></span>
+          <span class="spacer"></span>
+          <label class="check" title="超出限值时蜂鸣"><input type="checkbox" id="limBeep"> 提示音</label>
+          <button class="btn sm ghost" id="limFromStats" title="用当前平均值 ±3σ 作为限值">±3σ</button>
+          <button class="btn sm ghost" id="limReset">复位</button>
+        </div>
+      </div>
+
+      <div class="card gears">
+        <div class="row"><h3>测量功能</h3><span class="spacer"></span>
+          <span class="keys" title="键盘快捷键">空格 下一档 · Shift+空格 上一档 · 数字键直选 · H 保持 · R 相对 · M 静音</span></div>
+        <div class="gear-grid" id="gearGrid"></div>
+      </div>
+
+     </div>
+    </div>
+  </section>
+
+  <!-- ======================= SCOPE ======================= -->
+  <section class="page" id="page-scope">
+    <div class="grid-scope">
+      <div class="card scope-screen">
+        <div class="scope-top">
+          <span class="state" id="scState">--</span>
+          <span class="tag tb" id="scTb">-- /div</span>
+          <span class="tag ch1" id="scVd">CH1 -- /div</span>
+          <span class="tag" id="scCoup">--</span>
+          <span class="tag trig" id="scTrig">T --</span>
+          <span class="spacer"></span>
+          <div class="seg" id="viewSeg"><button data-v="time" class="active">波形</button><button data-v="fft">频谱</button><button data-v="dual">双视图</button></div>
+          <span class="muted" id="scSr"></span>
+          <span class="muted" id="scFps"></span>
+        </div>
+        <div class="canvas-wrap scope"><canvas id="scope"></canvas>
+          <div class="cursor-box" id="curBox" hidden></div>
+          <div class="overlay" id="scopeOverlay" hidden>
+            <h2>示波器需要 opendm40 固件</h2>
+            <p>原厂固件（V2.6）的蓝牙协议只能读万用表数据，不能传输波形。<br>
+               刷入 <b>OpenDM40 中文版</b> 或 <b>opendm40</b> 固件后，本软件会自动识别，并通过蓝牙实时显示波形。</p>
+            <p><button class="btn" data-goto="fw">查看固件包和刷机步骤 →</button></p>
+          </div>
+        </div>
+        <div class="meas" id="measBar"></div>
+      </div>
+
+      <div class="card scope-ctl">
+        <div class="row gap">
+          <button class="btn run" id="scRun" title="空格">RUN</button>
+          <button class="btn stop" id="scStop" title="空格">STOP</button>
+          <button class="btn" id="scSingle" title="S">SINGLE</button>
+          <button class="btn auto" id="scAuto" title="根据当前波形自动设置时基、档位和触发 (A)">AUTO</button>
+        </div>
+        <details open><summary>水平 / 垂直</summary>
+          <div class="ctl"><label>时基 <span class="muted small">滚轮</span></label>
+            <div class="stepper"><button data-step="tb:-1">−</button><span id="ctTb">--</span><button data-step="tb:1">＋</button></div></div>
+          <div class="ctl"><label>垂直档位 CH1 <span class="muted small">Shift+滚轮</span></label>
+            <div class="stepper ch1"><button data-step="vd:-1">−</button><span id="ctVd">--</span><button data-step="vd:1">＋</button></div></div>
+          <div class="ctl row gap"><div class="seg" id="ctCoup"><button data-v="DC">DC</button><button data-v="AC">AC</button></div>
+            <span class="spacer"></span><label class="muted small">偏移</label><input type="number" step="0.1" id="ctOff" class="narrow"><button class="btn sm ghost" id="ctOff0">0</button></div>
+        </details>
+        <details open><summary>触发</summary>
+          <div class="ctl row gap"><label class="muted small">电平 V</label><input type="number" step="0.05" id="ctTl" class="narrow"><button class="btn sm ghost" id="ctTl50">50%</button></div>
+          <div class="ctl"><div class="seg" id="ctSlope"><button data-v="POS">↑ 上升</button><button data-v="NEG">↓ 下降</button></div></div>
+          <div class="ctl"><div class="seg" id="ctSweep"><button data-v="AUTO">自动</button><button data-v="NORM">正常</button><button data-v="SING">单次</button></div></div>
+          <div class="ctl"><div class="seg" id="ctSrc"><button data-v="CHAN1">CH1</button><button data-v="GEN">信号源</button></div></div>
+        </details>
+        <details open><summary>测量 <span class="muted small" id="measCount"></span></summary>
+          <div class="chips" id="measPick"></div>
+          <div class="ctl row gap">
+            <label class="check"><input type="checkbox" id="measStats"> 统计 (均值/最小/最大)</label>
+            <span class="spacer"></span><button class="btn sm ghost" id="measReset">复位</button>
+          </div>
+        </details>
+        <details open><summary>光标</summary>
+          <div class="ctl row gap">
+            <div class="seg" id="curSeg"><button data-v="off" class="active">关</button><button data-v="x">时间</button><button data-v="y">电压</button><button data-v="xy">双轴</button></div>
+          </div>
+          <p class="muted small hint">在屏幕上拖动光标线。</p>
+        </details>
+        <details><summary>参考波形 / 显示</summary>
+          <div class="ctl row gap">
+            <button class="btn sm" id="refSave">存为 REF</button>
+            <button class="btn sm ghost" id="refLoad">载入 CSV</button>
+            <button class="btn sm ghost" id="refClear">清除</button>
+            <input type="file" id="refFile" accept=".csv,text/csv" hidden>
+          </div>
+          <div class="ctl row gap">
+            <label class="check"><input type="checkbox" id="optPersist"> 余辉</label>
+            <label class="check"><input type="checkbox" id="optDots"> 点显示</label>
+            <label class="check"><input type="checkbox" id="optFftLog" checked> 频谱对数频率轴</label>
+          </div>
+        </details>
+        <div class="row gap export">
+          <button class="btn sm ghost" id="scCsv">导出 CSV</button>
+          <button class="btn sm ghost" id="scPng">截图 PNG</button>
+          <button class="btn sm ghost" id="scCopy">复制测量</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= GENERATOR ======================= -->
+  <section class="page" id="page-gen">
+    <div class="grid-gen">
+      <div class="card">
+        <h3>波形</h3>
+        <div class="wave-grid" id="genFunc">
+          <button data-v="SIN"><svg viewBox="0 0 60 30"><path d="M2 15 C 12 -5, 18 -5, 30 15 S 48 35, 58 15"/></svg>正弦</button>
+          <button data-v="SQU"><svg viewBox="0 0 60 30"><path d="M2 25 V5 H30 V25 H58 V5"/></svg>方波</button>
+          <button data-v="TRI"><svg viewBox="0 0 60 30"><path d="M2 25 L16 5 L30 25 L44 5 L58 25"/></svg>三角</button>
+          <button data-v="RAMP"><svg viewBox="0 0 60 30"><path d="M2 25 L30 5 V25 L58 5 V25"/></svg>锯齿</button>
+        </div>
+        <div class="form">
+          <label>频率</label>
+          <div class="row gap"><input type="number" id="gFreq" min="1"><select id="gFreqU"><option value="1">Hz</option><option value="1000">kHz</option><option value="1000000">MHz</option></select></div>
+          <label>幅度 Vpp (0 – 3 V)</label><input type="number" id="gVpp" step="0.1" min="0" max="3">
+          <label>直流偏置 (V 或 AUTO)</label><input type="text" id="gOff" placeholder="AUTO">
+          <label>方波占空比 %</label><input type="number" id="gDuty" min="0" max="100">
+        </div>
+        <div class="row gap">
+          <button class="btn primary" id="gApply">应用设置</button>
+          <button class="btn ghost" id="gRead">读取</button>
+        </div>
+      </div>
+      <div class="card gen-out">
+        <h3>预览 / 输出</h3>
+        <div class="canvas-wrap gen-prev"><canvas id="genPrev"></canvas></div>
+        <button class="power" id="gOut"><span>OFF</span></button>
+        <p class="muted" id="gSummary">--</p>
+        <p class="muted small">打开输出前，请先确认外部电路能承受这个电压。正弦波、三角波、锯齿波的上限是 50 kHz，方波上限 10 MHz。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FIRMWARE ======================= -->
+  <section class="page" id="page-fw">
+    <div class="grid-fw">
+      <div class="card">
+        <h3>当前设备</h3>
+        <div class="kv" id="devInfo"><span class="muted">未连接</span></div>
+        <h3 class="mt">固件包 <span class="muted" id="fwDir"></span></h3>
+        <div id="fwList" class="fw-list"></div>
+        <div class="row gap"><button class="btn" id="fwOpen">打开固件文件夹</button><button class="btn ghost" id="fwRefresh">重新校验</button></div>
+      </div>
+      <div class="card steps">
+        <h3>刷机步骤（U 盘方式）</h3>
+        <ol>
+          <li>如果万用表正在运行 opendm40 / 中文版：<b>设置 → 其他 → USB 磁盘</b> 改成 <b>可写</b>，然后拔插 USB。原厂固件直接用 USB 线连接即可出现 U 盘。</li>
+          <li>先把 U 盘里的 <code>INFO</code> 文件夹整个复制到电脑上备份（里面有 CALIB.BIN 等校准数据，丢失后无法重建）。</li>
+          <li>把要刷的 <code>.bin</code> 复制到 U 盘根目录，重命名为 <code>DM40FW.BIN</code>（以 DM40 开头即可）。U 盘里只能有一个 DM40*.BIN 文件。</li>
+          <li>在 Windows 里"弹出"U 盘，确保文件写完。</li>
+          <li>万用表上出现"固件已接收 / 现在安装"时点红色 <b>是</b>，约 20–25 秒后自动重启。60 秒内不操作会自动取消，原固件不受影响。</li>
+          <li>重启后在本软件里重新连接，顶部徽章显示 <b>opendm40</b> 就说明示波器和信号源已经可用。</li>
+        </ol>
+        <h3 class="mt">回刷原厂</h3>
+        <p>用同样的方法把 <code>dm40_v_2_6-stock.bin</code> 复制进去即可。刷机不会动校准区（0x080C0000）。</p>
+        <div class="warn-box">
+          <b>注意</b>
+          <ul>
+            <li>第三方固件可能影响保修，刷机有变砖风险，请自行决定。本软件不会自动刷机。</li>
+            <li>中文版作者的说明：v0.4.1-zh11 在 DM40A 实机上日常使用，<b>蓝牙配对和校准精度还没有经过作者验证</b>；DM40B/C 只在模拟器上测试过。</li>
+            <li>蓝牙同一时间只能连一个设备，用电脑时请断开手机 APP。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= AI ======================= -->
+  <section class="page" id="page-ai">
+    <div class="grid-ai">
+      <div class="card">
+        <h3>MCP（Claude Code / Claude Desktop / Cursor）</h3>
+        <p>本程序运行时会占用蓝牙连接，并在 <code>127.0.0.1:<span class="port"></span></code> 上提供本机接口；MCP 服务器会自动复用这个连接。</p>
+        <label>Claude Code</label>
+        <pre class="copy" id="mcpCmd"></pre>
+        <label>JSON 配置</label>
+        <pre class="copy" id="mcpJson"></pre>
+        <p class="muted small">提供给 AI 的工具：dm40_read、dm40_sample、dm40_stats、dm40_history、dm40_scope_capture、dm40_scope_measure（20 项测量 + FFT/THD）、dm40_scope_configure、dm40_generator、dm40_dmm_control、dm40_scpi、dm40_status、dm40_connect</p>
+      </div>
+      <div class="card">
+        <h3>命令行</h3>
+        <pre class="copy">hkdm40 read
+hkdm40 watch -seconds 10 -csv log.csv
+hkdm40 stats -seconds 30
+hkdm40 gear vac
+hkdm40 scope -points 200
+hkdm40 scope-set timebase=1e-3 vdiv=0.5 trig_level=1
+hkdm40 gen function=SIN freq=1000 vpp=2 output=on
+hkdm40 -json read</pre>
+        <h3>HTTP</h3>
+        <pre class="copy" id="httpEx"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
