@@ -71,6 +71,7 @@ func (s *Server) Handler() http.Handler {
 	sub, _ := fs.Sub(webFS, "web")
 	m.Handle("GET /", http.FileServer(http.FS(sub)))
 
+	s.prefsRoutes(m)
 	m.HandleFunc("GET /api/status", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, e.Status()) })
 	m.HandleFunc("GET /api/info", func(w http.ResponseWriter, r *http.Request) {
 		exe, _ := os.Executable()

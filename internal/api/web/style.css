@@ -343,3 +343,13 @@ pre.copy:hover { border-color: var(--accent); }
 .gear-grid button kbd { position: absolute; top: 3px; right: 6px; font: 10px var(--mono); color: var(--muted); opacity: .7; }
 .gear-grid button.pending { border-color: var(--ch1); animation: blink .6s infinite; }
 :root[data-theme="device"] .gear-grid button.active kbd { color: #fff; }
+
+#langSel { margin-right: 4px; }
+/* i18n layout */
+.topbar { gap: 12px; }
+.conn .pill { flex-shrink: 1; min-width: 150px; }
+.conn > :not(.pill) { flex-shrink: 0; }
+.tabs { min-width: 0; overflow: hidden; }
+.tabs button { white-space: nowrap; }
+.tabs button { padding: 7px 11px; }
+#langSel { padding: 5px 8px; }
