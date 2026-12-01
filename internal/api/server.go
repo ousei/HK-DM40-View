@@ -121,7 +121,12 @@ func (s *Server) Handler() http.Handler {
 		writeJSON(w, 503, map[string]any{"error": "暂无读数", "status": e.Status()})
 	})
 	m.HandleFunc("GET /api/history", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, 200, e.History(qf(r, "seconds", 0), int(qf(r, "limit", 2000))))
+		h := e.History(qf(r, "seconds", 0), int(qf(r, "limit", 2000)))
+		if h == nil { // encode an empty history as [] rather than null
+			writeJSON(w, 200, []any{})
+			return
+		}
+		writeJSON(w, 200, h)
 	})
 	m.HandleFunc("GET /api/stats", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, engine.ComputeStats(e.History(qf(r, "seconds", 60), 0)))

@@ -137,7 +137,7 @@ async function loadDevices() {
   sel.innerHTML = "";
   const add = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
   add("auto", "自动（第一个已配对 DM40）");
-  for (const d of ds) add(d.target, (d.likely_dm40 ? "★ " : "") + d.name + (d.kind === "bt" ? "  " + d.address : ""));
+  for (const d of ds) add(d.target, (d.likely_dm40 ? "★ " : "") + d.name + (d.kind === "bt" && d.address ? "  " + d.address : ""));
   if (cur) sel.value = [...sel.options].some((o) => o.value === cur) ? cur : "auto";
 }
 $("btnRefresh").onclick = () => run(loadDevices());
@@ -846,7 +846,7 @@ document.querySelectorAll("pre.copy").forEach((p) => p.onclick = () => navigator
   buildMeasPick(); renderMeas(); renderLimCnt();
   try {
     renderStatus(await api("GET", "/api/status"));
-    const h = await api("GET", "/api/history?seconds=3600&limit=36000");
+    const h = (await api("GET", "/api/history?seconds=3600&limit=36000")) || []; // null when empty
     for (const r of h.slice(0, -1)) S.trend.push({ t: r.t, v: r.value === null ? null : (r.value_si ?? r.value), unit: r.si_unit || r.unit });
     if (h.length) onReading(h[h.length - 1]);
     await loadDevices();
