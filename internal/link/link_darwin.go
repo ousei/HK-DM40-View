@@ -20,7 +20,7 @@ type Device struct {
 	Target  string `json:"target"` // what Open() accepts
 	Name    string `json:"name"`
 	Address string `json:"address,omitempty"`
-	Kind    string `json:"kind"` // bt | serial
+	Kind    string `json:"kind"` // ble | bt | serial
 	Likely  bool   `json:"likely_dm40"`
 }
 
@@ -31,7 +31,8 @@ func isDM40(name string) bool {
 
 // List returns /dev/cu.* ports; Bluetooth SPP ports of a paired DM40 come first.
 func List() []Device {
-	var out []Device
+	// BLE is listed first: on stock firmware the SPP port may open but stay silent.
+	out := []Device{{Target: "ble", Name: "DM40 (蓝牙 BLE，自动搜索)", Kind: "ble", Likely: true}}
 	ports, _ := serial.GetPortsList()
 	for _, p := range ports {
 		if !strings.HasPrefix(p, "/dev/cu.") { // tty.* blocks on carrier detect
@@ -51,7 +52,8 @@ func List() []Device {
 		if out[i].Likely != out[j].Likely {
 			return out[i].Likely
 		}
-		return out[i].Kind == "bt" && out[j].Kind != "bt"
+		rank := map[string]int{"ble": 0, "bt": 1, "serial": 2}
+		return rank[out[i].Kind] < rank[out[j].Kind]
 	})
 	return out
 }
@@ -74,6 +76,9 @@ func Open(target string, timeout time.Duration) (io.ReadWriteCloser, error) {
 	t := strings.TrimSpace(target)
 	if t == "sim" {
 		return openSim(), nil
+	}
+	if t == "ble" || strings.HasPrefix(t, "ble:") {
+		return openBLE(strings.TrimPrefix(strings.TrimPrefix(t, "ble"), ":"), timeout)
 	}
 	if !strings.HasPrefix(t, "/dev/") {
 		t = "/dev/cu." + strings.TrimPrefix(t, "cu.")
