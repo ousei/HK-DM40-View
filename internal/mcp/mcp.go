@@ -32,6 +32,11 @@ type tool struct {
 }
 
 func obj(props map[string]any, req ...string) map[string]any {
+	// A nil map would be sent as "properties": null, which MCP clients
+	// reject (it must be an object).
+	if props == nil {
+		props = map[string]any{}
+	}
 	s := map[string]any{"type": "object", "properties": props}
 	if len(req) > 0 {
 		s["required"] = req
