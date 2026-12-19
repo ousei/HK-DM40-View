@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"dm40studio/internal/api"
+	"dm40studio/internal/apiclient"
 	"dm40studio/internal/proto"
 )
 
@@ -77,7 +77,7 @@ func pick(a map[string]any, keys ...string) map[string]any {
 	return out
 }
 
-func tools(c *api.Client) []tool {
+func tools(c *apiclient.Client) []tool {
 	get := func(p string) (any, error) {
 		var raw json.RawMessage
 		if err := c.Get(p, &raw); err != nil {
@@ -244,7 +244,10 @@ type rpcReq struct {
 }
 
 // Serve runs the MCP server on stdin/stdout.
-func Serve(c *api.Client, version string) error {
+// Serve runs the MCP stdio loop. ensure, if non-nil, is called before each
+// tool call to make sure the local API is up (e.g. start the app); its error
+// is returned to the client as the tool result.
+func Serve(c *apiclient.Client, version string, ensure func() error) error {
 	var inflight sync.WaitGroup
 	ts := tools(c)
 	byName := map[string]tool{}
@@ -313,7 +316,14 @@ func Serve(c *api.Client, version string) error {
 					if args == nil {
 						args = map[string]any{}
 					}
-					res, err := t.call(args)
+					var res any
+					var err error
+					if ensure != nil {
+						err = ensure()
+					}
+					if err == nil {
+						res, err = t.call(args)
+					}
 					if err != nil {
 						reply(id, map[string]any{"content": []any{map[string]any{"type": "text", "text": "错误: " + err.Error()}}, "isError": true}, nil)
 						return

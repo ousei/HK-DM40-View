@@ -1,5 +1,5 @@
 @echo off
-rem Builds dist\HK-DM40-View.exe (GUI) and dist\hkdm40.exe (CLI / MCP).
+rem Builds dist\HK-DM40-View.exe (GUI), dist\hkdm40.exe (CLI / MCP) and dist\hk-dm40-mcp.exe (standalone MCP).
 setlocal
 set "ROOT=%~dp0"
 if exist "%ROOT%..\.tools\go\bin\go.exe" (
@@ -13,4 +13,5 @@ go vet ./... || exit /b 1
 go test ./... || exit /b 1
 go build -trimpath -ldflags "-s -w -H windowsgui" -o dist\HK-DM40-View.exe . || exit /b 1
 go build -trimpath -ldflags "-s -w" -o dist\hkdm40.exe . || exit /b 1
-echo OK: dist\HK-DM40-View.exe dist\hkdm40.exe
+go build -trimpath -ldflags "-s -w" -o dist\hk-dm40-mcp.exe .\cmd\hk-dm40-mcp || exit /b 1
+echo OK: dist\HK-DM40-View.exe dist\hkdm40.exe dist\hk-dm40-mcp.exe

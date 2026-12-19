@@ -17,6 +17,7 @@ Go 编写，单个 exe，免安装。
 |---|---|
 | `HK-DM40-View.exe` | 图形界面，双击运行 |
 | `hkdm40.exe` | 命令行和 MCP 服务器（同一份代码，控制台版本） |
+| `hk-dm40-mcp.exe` | 独立的轻量 MCP 服务器（不含蓝牙，只通过本机 API 访问，需要时自动启动 `hkdm40 serve`） |
 | `firmware\` | opendm40 固件包（含 SHA256 校验值）和刷机说明 |
 
 ## 功能
@@ -75,6 +76,15 @@ hkdm40 -target sim serve             :: 内置模拟设备，没有表也能试�
 claude mcp add dm40 -- "C:\path\to\hkdm40.exe" mcp
 ```
 
+macOS 请改用独立的 `hk-dm40-mcp`，不要直接用 App 里的 `HK-DM40-View mcp`：
+
+```bash
+go build -trimpath -ldflags "-s -w" -o ~/.local/bin/hk-dm40-mcp ./cmd/hk-dm40-mcp
+claude mcp add -s user dm40 -- ~/.local/bin/hk-dm40-mcp
+```
+
+原因：主程序链接了蓝牙库，进程一启动就会创建 CoreBluetooth 管理器。macOS 把蓝牙权限算在“负责进程”（启动它的 AI 客户端）头上，而客户端没有蓝牙用途说明，系统会在 1 秒内以 SIGABRT 杀掉进程并弹出崩溃报告。`hk-dm40-mcp` 不链接蓝牙，只通过 `127.0.0.1:8740` 调用；App 没在运行时用 `open -a HK-DM40-View --args serve` 在后台启动它，蓝牙权限由 App 自己承担。参数：`-port`、`-app`（App 名称或路径）、`-no-launch`。
+
 提供 12 个工具：
 
 - 万用表：`dm40_read`、`dm40_sample`、`dm40_stats`、`dm40_history`、`dm40_dmm_control`
@@ -102,7 +112,9 @@ build.bat
 | `internal/analysis` | 波形测量和 FFT |
 | `internal/engine` | 连接管理、轮询、历史数据 |
 | `internal/api` | HTTP、SSE 和内嵌网页界面 |
+| `internal/apiclient` | 本机 API 的 HTTP 客户端（不依赖蓝牙） |
 | `internal/mcp` | MCP 服务器 |
+| `cmd/hk-dm40-mcp` | 独立 MCP 可执行文件 |
 
 ## 致谢与声明
 

@@ -15,11 +15,12 @@ import (
 	"strings"
 	"time"
 
+	"dm40studio/internal/apiclient"
 	"dm40studio/internal/engine"
 	"dm40studio/internal/link"
 )
 
-const DefaultPort = 8740
+const DefaultPort = apiclient.DefaultPort
 
 //go:embed web
 var webFS embed.FS

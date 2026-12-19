@@ -261,7 +261,7 @@ func run(cmd string, args []string, o *opts) error {
 		if err != nil {
 			return err
 		}
-		return mcp.Serve(c, version)
+		return mcp.Serve(c, version, nil)
 	case "gui":
 		return runGUI(ctx, o)
 	}
